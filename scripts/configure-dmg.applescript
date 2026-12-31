@@ -10,17 +10,17 @@ on run arguments
         set current view of installWindow to icon view
         set toolbar visible of installWindow to false
         set statusbar visible of installWindow to false
-        set bounds of installWindow to {120, 120, 720, 548}
+        set bounds of installWindow to {120, 120, 760, 520}
         set options to icon view options of installWindow
         set arrangement of options to not arranged
-        set icon size of options to 128
-        set text size of options to 12
+        set icon size of options to 120
+        set text size of options to 14
         set label position of options to bottom
         set shows item info of options to false
         set shows icon preview of options to true
         set background picture of options to backgroundFile
-        set position of item "Loom.app" of installWindow to {155, 171}
-        set position of item "Applications" of installWindow to {449, 171}
+        set position of item "Loom.app" of installWindow to {170, 138}
+        set position of item "Applications" of installWindow to {470, 138}
         update volumeFolder without registering applications
         delay 2
         close installWindow

@@ -52,6 +52,24 @@ check(!model.trusted, "closed guide removes activation observer")
 model.start()
 check(model.trusted, "reopening guide refreshes permission state")
 model.stop()
+
+granted = false
+var guideUpdated = false
+let firstRun = PermissionOnboardingModel(
+    permission: { granted },
+    openSettings: {},
+    waitsForPermissionUntilClosed: true,
+    onTrustChanged: { guideUpdated = $0 }
+)
+firstRun.start()
+firstRun.authorize()
+// System Settings may return focus before applying the permission.
+NotificationCenter.default.post(name: NSApplication.didBecomeActiveNotification, object: nil)
+check(!firstRun.trusted, "first-run guide waits for system confirmation")
+granted = true
+RunLoop.main.run(until: Date().addingTimeInterval(0.6))
+check(firstRun.trusted && guideUpdated, "first-run guide detects delayed grant after focus returns")
+firstRun.stop()
 SWIFT
 mkdir -p .build/module-cache
 xcrun swiftc -sdk "${LOOM_SDK:-$(xcrun --show-sdk-path)}" -module-cache-path "$PWD/.build/module-cache" Sources/Loom/Layout.swift Sources/Loom/WindowFrameAdjustment.swift Sources/Loom/WindowManager.swift Sources/Loom/PermissionOnboarding.swift "$WORK/main.swift" -o "$WORK/tests"

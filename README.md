@@ -149,7 +149,7 @@ LOOM_SDK=/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk ./scripts/build
 LOOM_SDK=/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk ./scripts/package-dmg.sh
 ```
 
-版本号从应用的 `Info.plist` 自动读取。当前输出为 `dist/Loom-1.0.0.dmg`，同时生成 SHA-256 校验文件。安装窗口为 600×400 pt 内容区，左侧是 Loom，右侧是指向 `/Applications` 的快捷方式，中间显示拖拽方向箭头，底部显示 slogan。Loom 使用应用包内的现有图标，Applications 使用系统图标；背景素材与 Finder 布局配置作为隐藏文件随映像打包。
+版本号从应用的 `Info.plist` 自动读取。当前输出为 `dist/Loom-1.0.1.dmg`，同时生成 SHA-256 校验文件。安装窗口为 640×400 pt（含标题栏），左侧是 Loom，右侧是指向 `/Applications` 的快捷方式，中间显示拖拽方向箭头，底部显示 slogan。Loom 使用应用包内的现有图标，Applications 使用系统图标；背景素材与 Finder 布局配置作为隐藏文件随映像打包。
 
 打开后，将 Loom 拖到 Applications，推出映像，再从应用程序目录启动并授权。覆盖已有安装前先退出 Loom。重新安装不会清除本机的设置与首次引导状态。
 
@@ -161,7 +161,7 @@ LOOM_SDK=/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk ./scripts/packa
 
 - **应用图标**：`icon/Loom.icon`。构建时通过 Xcode 的 `actool` 编译，打包 `Assets.car` 和兼容旧系统的 `Loom.icns`，保留图标文档的原生渲染设置。
 - **菜单栏图标**：`icon/顶部菜单栏图标.svg`。构建时转为矢量 `MenuBarTemplate.pdf`，以模板图像适配明暗背景。
-- **首次引导素材**：`Sources/Loom/Resources/Onboarding/`。本地 SVG 在构建时导出为透明 PNG，无需运行时下载。
+- **首次引导素材**：`Sources/Loom/Resources/Onboarding/`。应用图标在构建时由 SVG 导出为透明 PNG，成功徽标直接使用从设计稿导出的 4× PNG。
 
 修改素材后重新构建。构建脚本会刷新应用注册；Finder 或系统设置可能仍需重新打开才能更新图标缓存。
 
