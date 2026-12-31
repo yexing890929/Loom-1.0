@@ -216,6 +216,7 @@ struct SettingsView: View {
             case .about:
                 Section {
                     SettingsRow("运行方式") { Text("本地菜单栏应用").foregroundStyle(.secondary) }
+                    MailFeedbackRow()
                 } header: {
                     VStack(spacing: 0) {
                         Image(nsImage: NSWorkspace.shared.icon(forFile: Bundle.main.bundlePath))
@@ -228,7 +229,7 @@ struct SettingsView: View {
                             .font(.system(size: 20, weight: .semibold))
                             .foregroundStyle(.primary)
                             .padding(.top, 16)
-                        Text("版本 \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0")")
+                        Text("版本 \(MailFeedback.appVersion)")
                             .font(.callout)
                             .foregroundStyle(.secondary)
                             .padding(.top, 4)

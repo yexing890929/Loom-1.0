@@ -1,26 +1,45 @@
 import AppKit
 
-// Figma 8666:15674 at 50%: 600 × 400 pt, rendered at 2×.
-let output = CommandLine.arguments[1]
-let arrowURL = URL(fileURLWithPath: CommandLine.arguments[2])
-let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 1200, pixelsHigh: 800,
+// Figma 8997:10056 specifies a 640 × 400 pt Finder window, including its title bar.
+let width: CGFloat = 640
+let height: CGFloat = 368
+guard let bitmap = NSBitmapImageRep(
+    bitmapDataPlanes: nil, pixelsWide: Int(width * 2), pixelsHigh: Int(height * 2),
     bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
-    colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
-bitmap.size = NSSize(width: 600, height: 400)
+    colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
+) else { fatalError("Cannot create installation background") }
+bitmap.size = NSSize(width: width, height: height)
 let context = NSGraphicsContext(bitmapImageRep: bitmap)!
 NSGraphicsContext.saveGraphicsState()
 NSGraphicsContext.current = context
-NSColor(srgbRed: 244/255, green: 245/255, blue: 248/255, alpha: 1).setFill()
-NSRect(x: 0, y: 0, width: 600, height: 400).fill()
-guard let arrow = NSImage(contentsOf: arrowURL) else { fatalError("Missing installation arrow") }
-arrow.draw(in: NSRect(x: 273.75, y: 400 - 171 - 9.205, width: 52.5, height: 18.41))
-let slogan = NSAttributedString(string: "Loom - 窗口随心，布局从容", attributes: [
-    .font: NSFont.systemFont(ofSize: 9),
-    .foregroundColor: NSColor(srgbRed: 128/255, green: 128/255, blue: 128/255, alpha: 1),
-    .kern: 3.6
+NSColor(srgbRed: 242/255, green: 242/255, blue: 247/255, alpha: 1).setFill()
+NSRect(x: 0, y: 0, width: width, height: height).fill()
+
+guard let arrow = NSImage(contentsOfFile: CommandLine.arguments[2]) else {
+    fatalError("Missing installation arrow")
+}
+arrow.draw(in: NSRect(x: 293, y: 220, width: 53.3333, height: 20))
+
+let captionColor = NSColor(srgbRed: 105/255, green: 112/255, blue: 122/255, alpha: 1)
+guard let chineseFont = NSFont(name: "PingFangSC-Regular", size: 9) else {
+    fatalError("PingFang SC is required to render the installation window")
+}
+let name = NSAttributedString(string: "Loom", attributes: [
+    .font: NSFont.systemFont(ofSize: 10), .foregroundColor: captionColor, .kern: 1.0
 ])
-let textSize = slogan.size()
-slogan.draw(at: NSPoint(x: (600 - textSize.width) / 2, y: 400 - 363.5 - textSize.height))
+let slogan = NSAttributedString(string: "窗口随心，布局从容", attributes: [
+    .font: chineseFont, .foregroundColor: captionColor, .kern: 3.6
+])
+let gap: CGFloat = 12
+let separatorWidth: CGFloat = 0.5
+let captionX = (width - name.size().width - slogan.size().width - gap * 2 - separatorWidth) / 2
+let separatorX = captionX + name.size().width + gap
+let captionCenterY: CGFloat = 30
+name.draw(at: NSPoint(x: captionX, y: captionCenterY - name.size().height / 2))
+captionColor.setFill()
+NSRect(x: separatorX, y: captionCenterY - 4, width: separatorWidth, height: 8).fill()
+slogan.draw(at: NSPoint(x: separatorX + separatorWidth + gap, y: captionCenterY - slogan.size().height / 2))
+
 context.flushGraphics()
 NSGraphicsContext.restoreGraphicsState()
-try bitmap.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: output))
+try bitmap.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: CommandLine.arguments[1]))
